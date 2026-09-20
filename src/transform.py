@@ -74,6 +74,24 @@ def transform_products(products):
 
     return products
 
+# --------------------------------------------------
+# 3. TRANSFORM PAYMENTS
+# --------------------------------------------------
+
+def transform_payments(payments):
+
+    payments_summary = (
+        payments
+        .groupby("order_id")
+        .agg(
+            total_payment_value=("payment_value", "sum"),
+            payment_installments=("payment_installments", "max")
+        )
+        .reset_index()
+    )
+
+    return payments_summary
+
 
 # --------------------------------------------------
 # 4. MERGE ORDERS + CUSTOMERS
@@ -264,3 +282,10 @@ print(
     len(final_merged)
 )
 
+payments = transform_payments(payments)
+
+print("\nPayment summary:")
+print(payments.head())
+
+print("\nPayment summary shape:")
+print(payments.shape)
