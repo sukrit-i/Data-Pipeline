@@ -1,5 +1,5 @@
 import pandas as pd
-
+import os
 from extract import extract_data
 
 
@@ -137,6 +137,51 @@ def merge_products(orders_items, products):
 
     return merged
 
+# --------------------------------------------------
+# 6. Validate payment values 
+# --------------------------------------------------
+
+def validate_payment_values(final_merged, payments):
+
+    # Calculate total item value at order level
+    order_values = (
+        final_merged
+        .groupby("order_id")["total_item_value"]
+        .sum()
+        .reset_index()
+    )
+
+    # Merge with payment summary
+    validation = order_values.merge(
+        payments,
+        on="order_id",
+        how="inner"
+    )
+
+    # Calculate difference
+    validation["payment_difference"] = (
+        validation["total_payment_value"]
+        - validation["total_item_value"]
+    )
+
+    return validation    
+
+
+def save_processed_data(final_merged, payments):
+
+    os.makedirs("data/processed", exist_ok=True)
+
+    final_merged.to_csv(
+        "data/processed/ecommerce_sales.csv",
+        index=False
+    )
+
+    payments.to_csv(
+        "data/processed/payment_summary.csv",
+        index=False
+    )
+
+    print("\nProcessed data saved successfully.")
 
 # --------------------------------------------------
 # 7. RUN THE COMPLETE TRANSFORMATION
@@ -289,3 +334,24 @@ print(payments.head())
 
 print("\nPayment summary shape:")
 print(payments.shape)
+
+payment_validation = validate_payment_values(
+    final_merged,
+    payments
+)
+
+print("\nPayment validation:")
+print(payment_validation.head())
+
+print(
+    "\nOrders where payment and item totals differ:",
+    (
+        payment_validation["payment_difference"]
+        .abs() > 0.01
+    ).sum()
+)
+
+save_processed_data(
+    final_merged,
+    payments
+)
