@@ -1,22 +1,60 @@
 import pandas as pd
 import pyodbc
 import os
+from pathlib import Path
+
+from dotenv import load_dotenv
 
 
 # ==========================================================
 # CONFIGURATION
 # ==========================================================
 
-SERVER = "localhost"
-DATABASE = "EcommerceDW"
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+load_dotenv(PROJECT_ROOT / ".env")
 
-CONNECTION_STRING = (
-    "DRIVER={ODBC Driver 18 for SQL Server};"
-    "SERVER=localhost;"
-    "DATABASE=EcommerceDW;"
-    "Trusted_Connection=yes;"
-    "TrustServerCertificate=yes;"
-)
+
+def _env(name, default=""):
+    value = os.getenv(name, default)
+    if value is None:
+        return default
+    return value.strip()
+
+
+def _odbc_brace(value):
+    text = str(value)
+    if text.startswith("{") and text.endswith("}"):
+        return text
+    return "{" + text.replace("}", "}}") + "}"
+
+
+def build_connection_string():
+    server = _env("DB_SERVER", "localhost")
+    database = _env("DB_NAME", "EcommerceDW")
+    driver = _env("DB_DRIVER", "ODBC Driver 18 for SQL Server")
+    user = _env("DB_USER")
+    password = _env("DB_PASSWORD")
+
+    parts = [
+        f"DRIVER={_odbc_brace(driver)}",
+        f"SERVER={server}",
+        f"DATABASE={database}",
+        "TrustServerCertificate=yes",
+    ]
+
+    # Fall back to local Windows Authentication when credentials are empty.
+    if user and password:
+        parts.append(f"UID={_odbc_brace(user)}")
+        parts.append(f"PWD={_odbc_brace(password)}")
+    else:
+        parts.append("Trusted_Connection=yes")
+
+    return ";".join(parts) + ";"
+
+
+SERVER = _env("DB_SERVER", "localhost")
+DATABASE = _env("DB_NAME", "EcommerceDW")
+CONNECTION_STRING = build_connection_string()
 
 
 # ==========================================================
@@ -25,7 +63,7 @@ CONNECTION_STRING = (
 
 def create_connection():
 
-    conn = pyodbc.connect(CONNECTION_STRING)
+    conn = pyodbc.connect(build_connection_string())
 
     print("SQL Server connection successful.")
 
@@ -312,7 +350,7 @@ def load_payment_summary(conn):
 # MAIN
 # ==========================================================
 
-if __name__ == "__main__":
+def run_load():
 
     connection = create_connection()
 
@@ -331,3 +369,8 @@ if __name__ == "__main__":
         connection.close()
 
         print("SQL Server connection closed.")
+
+
+if __name__ == "__main__":
+
+    run_load()
