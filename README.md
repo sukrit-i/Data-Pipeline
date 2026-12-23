@@ -12,6 +12,8 @@ An end-to-end data pipeline to extract, transform, and load (ETL) E-Commerce dat
   - `validate.py`: Checks the transformed DataFrames before they are loaded.
   - `load_sql.py`: Loads the transformed staging data into a SQL Server Database (`EcommerceDW`).
 - `main.py`: Runs the full pipeline: extract → transform → validate → load.
+- `sql/01_star_schema.sql`: Builds the EcommerceDW star schema from the staging tables.
+- `sql/02_analytics.sql`: Example business queries against the star schema.
 
 ## Setup Instructions
 
@@ -47,4 +49,10 @@ Or run the original stages separately:
 ```bash
 python src/transform.py
 python src/load_sql.py
+```
+
+After staging data is loaded, build the warehouse and run analytics in SQL Server:
+```bash
+sqlcmd -S localhost -d EcommerceDW -i sql/01_star_schema.sql
+sqlcmd -S localhost -d EcommerceDW -i sql/02_analytics.sql
 ```
