@@ -183,6 +183,40 @@ def save_processed_data(final_merged, payments):
 
     print("\nProcessed data saved successfully.")
 
+
+def run_transform(orders, order_items, customers, products, payments):
+    """Run the existing transform and merge steps, then save outputs."""
+
+    orders = transform_orders(orders)
+
+    order_items = transform_order_items(order_items)
+
+    products = transform_products(products)
+
+    orders_customers = merge_orders_customers(
+        orders,
+        customers
+    )
+
+    orders_items = merge_order_items(
+        orders_customers,
+        order_items
+    )
+
+    final_merged = merge_products(
+        orders_items,
+        products
+    )
+
+    payments = transform_payments(payments)
+
+    save_processed_data(
+        final_merged,
+        payments
+    )
+
+    return final_merged, payments
+
 # --------------------------------------------------
 # 7. RUN THE COMPLETE TRANSFORMATION
 # --------------------------------------------------
@@ -273,85 +307,85 @@ if __name__ == "__main__":
         ].head()
     )
 
-# --------------------------------------------------
-# 8. VALIDATE MERGES
-# --------------------------------------------------
+    # --------------------------------------------------
+    # 8. VALIDATE MERGES
+    # --------------------------------------------------
 
-print("\n========== MERGE VALIDATION ==========")
+    print("\n========== MERGE VALIDATION ==========")
 
-# Number of unique orders in original orders table
-print(
-    "Unique orders in orders table:",
-    orders["order_id"].nunique()
-)
+    # Number of unique orders in original orders table
+    print(
+        "Unique orders in orders table:",
+        orders["order_id"].nunique()
+    )
 
-# Number of unique orders in order items
-print(
-    "Unique orders in order items:",
-    order_items["order_id"].nunique()
-)
+    # Number of unique orders in order items
+    print(
+        "Unique orders in order items:",
+        order_items["order_id"].nunique()
+    )
 
-# Number of unique orders after merging
-print(
-    "Unique orders in final dataset:",
-    final_merged["order_id"].nunique()
-)
+    # Number of unique orders after merging
+    print(
+        "Unique orders in final dataset:",
+        final_merged["order_id"].nunique()
+    )
 
-# Number of product items
-print(
-    "Rows in order items:",
-    len(order_items)
-)
+    # Number of product items
+    print(
+        "Rows in order items:",
+        len(order_items)
+    )
 
-print(
-    "Rows in final dataset:",
-    len(final_merged)
-)
+    print(
+        "Rows in final dataset:",
+        len(final_merged)
+    )
 
-print("\n========== PRODUCT KEY CHECK ==========")
+    print("\n========== PRODUCT KEY CHECK ==========")
 
-print(
-    "Duplicate product IDs:",
-    products["product_id"].duplicated().sum()
-)
+    print(
+        "Duplicate product IDs:",
+        products["product_id"].duplicated().sum()
+    )
 
-print("\n========== ORDER ITEM MATCH CHECK ==========")
+    print("\n========== ORDER ITEM MATCH CHECK ==========")
 
-print(
-    "Order items rows:",
-    len(order_items)
-)
+    print(
+        "Order items rows:",
+        len(order_items)
+    )
 
-print(
-    "Final merged rows:",
-    len(final_merged)
-)
+    print(
+        "Final merged rows:",
+        len(final_merged)
+    )
 
-payments = transform_payments(payments)
+    payments = transform_payments(payments)
 
-print("\nPayment summary:")
-print(payments.head())
+    print("\nPayment summary:")
+    print(payments.head())
 
-print("\nPayment summary shape:")
-print(payments.shape)
+    print("\nPayment summary shape:")
+    print(payments.shape)
 
-payment_validation = validate_payment_values(
-    final_merged,
-    payments
-)
+    payment_validation = validate_payment_values(
+        final_merged,
+        payments
+    )
 
-print("\nPayment validation:")
-print(payment_validation.head())
+    print("\nPayment validation:")
+    print(payment_validation.head())
 
-print(
-    "\nOrders where payment and item totals differ:",
-    (
-        payment_validation["payment_difference"]
-        .abs() > 0.01
-    ).sum()
-)
+    print(
+        "\nOrders where payment and item totals differ:",
+        (
+            payment_validation["payment_difference"]
+            .abs() > 0.01
+        ).sum()
+    )
 
-save_processed_data(
-    final_merged,
-    payments
-)
+    save_processed_data(
+        final_merged,
+        payments
+    )

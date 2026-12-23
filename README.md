@@ -9,7 +9,9 @@ An end-to-end data pipeline to extract, transform, and load (ETL) E-Commerce dat
   - `explore_data.py`: Initial data exploration and profiling.
   - `extract.py`: Reads the raw CSV datasets into Pandas DataFrames.
   - `transform.py`: Cleans, standardizes, and merges the datasets (orders, order items, products, customers, payments).
+  - `validate.py`: Checks the transformed DataFrames before they are loaded.
   - `load_sql.py`: Loads the transformed staging data into a SQL Server Database (`EcommerceDW`).
+- `main.py`: Runs the full pipeline: extract → transform → validate → load.
 
 ## Setup Instructions
 
@@ -31,11 +33,17 @@ An end-to-end data pipeline to extract, transform, and load (ETL) E-Commerce dat
 
 4. **Database Configuration:**
    - Create a SQL Server database named `EcommerceDW` locally.
-   - Adjust the connection string inside `src/load_sql.py` if your SQL Server is hosted remotely or requires authentication.
+   - Copy `.env.example` to `.env` and set `DB_SERVER`, `DB_NAME`, `DB_DRIVER`, `DB_USER`, and `DB_PASSWORD`.
+   - Leave `DB_USER` and `DB_PASSWORD` empty to use local Windows Authentication.
 
 ## Usage
 
-Run the data transformation and load pipeline using:
+Run the full pipeline from the project root:
+```bash
+python main.py
+```
+
+Or run the original stages separately:
 ```bash
 python src/transform.py
 python src/load_sql.py
